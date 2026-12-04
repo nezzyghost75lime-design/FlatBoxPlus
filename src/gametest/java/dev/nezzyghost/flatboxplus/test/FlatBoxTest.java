@@ -27,6 +27,7 @@ public class FlatBoxTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			context.getInput().resizeWindow(1600, 900);
 			world.getClientWorld().waitForChunksRender();
 			world.getServer().runCommand("time set noon");
 			world.getServer().runCommand("gamemode survival @p");
@@ -70,14 +71,13 @@ public class FlatBoxTest implements FabricClientGameTest {
 
 	private void swing(ClientGameTestContext context) {
 		context.runOnClient(client -> {
-			client.player.swing(InteractionHand.MAIN_HAND);
 			enemy.swing(InteractionHand.MAIN_HAND);
 		});
 		context.waitTicks(2);
 	}
 
 	private static void shot(ClientGameTestContext context, String name) {
-		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1600, 900));
+		context.takeScreenshot(TestScreenshotOptions.of(name));
 	}
 
 	private static void check(ClientGameTestContext context, int expected) {

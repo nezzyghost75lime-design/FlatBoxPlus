@@ -36,7 +36,7 @@ public class ConfigScreen extends Screen {
 		toggle(second, row(0), 99, "Target-only", () -> draft.targetOnly, () -> draft.targetOnly = !draft.targetOnly);
 		toggle(left, row(1), 99, "Players", () -> draft.players, () -> draft.players = !draft.players);
 		toggle(second, row(1), 99, "Mobs", () -> draft.mobs, () -> draft.mobs = !draft.mobs);
-		slider(left, row(2), "Width", "", 1, 10, draft.thickness, v -> draft.thickness = v);
+		slider(left, row(2), "Thickness", "", 1, 10, draft.thickness, v -> draft.thickness = v);
 		slider(second, row(2), "Range", "", 3, 64, draft.range, v -> draft.range = v);
 		slider(left, row(3), "Lines", "%", 10, 100, draft.lineOpacity, v -> draft.lineOpacity = v);
 		slider(second, row(3), "Fill", "%", 5, 80, draft.fillOpacity, v -> draft.fillOpacity = v);

@@ -39,6 +39,11 @@ public class FlatBoxPlus implements ClientModInitializer {
 			Targeting.update(client);
 		});
 
-		WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> BoxRenderer.draw(Minecraft.getInstance()));
+		WorldRenderEvents.END_EXTRACTION.register(context -> {
+			// Hand the lines to the level renderer so they are drawn in this frame.
+			try (var ignored = context.worldRenderer().collectPerFrameGizmos()) {
+				BoxRenderer.draw(Minecraft.getInstance());
+			}
+		});
 	}
 }

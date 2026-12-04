@@ -1,5 +1,6 @@
 package dev.nezzyghost.flatboxplus.test;
 
+import dev.nezzyghost.flatboxplus.BoxRenderer;
 import dev.nezzyghost.flatboxplus.Config;
 import dev.nezzyghost.flatboxplus.ConfigScreen;
 import dev.nezzyghost.flatboxplus.Targeting;
@@ -34,10 +35,20 @@ public class FlatBoxTest implements FabricClientGameTest {
 				if (Targeting.target() == null) {
 					throw new AssertionError("Nothing targeted while looking at the pig");
 				}
+				System.out.println("FLATBOX boxes drawn: " + BoxRenderer.lastCount());
+				if (BoxRenderer.lastCount() < 2) {
+					throw new AssertionError("Expected boxes on the pig and the cow");
+				}
 				Config.get().targetOnly = true;
 			});
 			context.waitTicks(20);
 			context.takeScreenshot("target-only");
+			context.runOnClient(client -> {
+				System.out.println("FLATBOX boxes in target-only: " + BoxRenderer.lastCount());
+				if (BoxRenderer.lastCount() != 1) {
+					throw new AssertionError("Target-only mode should leave exactly one box");
+				}
+			});
 			context.runOnClient(client -> client.setScreen(new ConfigScreen(null)));
 			context.waitTicks(10);
 			context.takeScreenshot("menu");

@@ -8,9 +8,17 @@ import net.minecraft.world.phys.Vec3;
 
 /** Draws each hitbox as a hollow upright rectangle that turns to face the camera. */
 public final class BoxRenderer {
+	private static int lastCount;
+
 	private BoxRenderer() { }
 
+	/** Number of boxes drawn in the last frame. */
+	public static int lastCount() {
+		return lastCount;
+	}
+
 	static void draw(Minecraft client) {
+		lastCount = 0;
 		Config config = Config.get();
 		if (!config.enabled || client.level == null || client.player == null || client.options.hideGui) {
 			return;
@@ -30,6 +38,7 @@ public final class BoxRenderer {
 			AABB box = entity.getBoundingBox().move(position.subtract(entity.position()));
 			int color = 0xFF000000 | (entity == Targeting.target() ? config.targetColor : config.normalColor);
 			drawFlat(box, camera, color, config.thickness);
+			lastCount++;
 		}
 	}
 

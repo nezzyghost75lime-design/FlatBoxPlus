@@ -49,6 +49,22 @@ public class FlatBoxTest implements FabricClientGameTest {
 					throw new AssertionError("Target-only mode should leave exactly one box");
 				}
 			});
+			// The pig is a bit more than 3 blocks from the eyes.
+			context.runOnClient(client -> Config.get().range = 3);
+			context.waitTicks(5);
+			context.runOnClient(client -> {
+				if (BoxRenderer.lastCount() != 0) {
+					throw new AssertionError("Range 3 should not reach the pig");
+				}
+				Config.get().range = 5;
+			});
+			context.waitTicks(5);
+			context.runOnClient(client -> {
+				if (BoxRenderer.lastCount() != 1) {
+					throw new AssertionError("Range 5 should reach the pig");
+				}
+				System.out.println("FLATBOX range checks passed");
+			});
 			context.runOnClient(client -> client.setScreen(new ConfigScreen(null)));
 			context.waitTicks(10);
 			context.takeScreenshot("menu");

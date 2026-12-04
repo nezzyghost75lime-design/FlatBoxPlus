@@ -59,12 +59,8 @@ public final class Targeting {
 		}
 	}
 
-	/** Target-only mode: while something is targeted, every other entity is hidden. */
-	public static boolean isHidden(Entity entity) {
-		Config config = Config.get();
-		Minecraft client = Minecraft.getInstance();
-		return config.enabled && config.targetOnly
-				&& target != null && target.isAlive() && target.level() == client.level
-				&& entity != target && entity != client.player && entity != client.getCameraEntity();
+	/** Target-only mode: only the targeted entity gets a hitbox. Entities themselves stay visible. */
+	public static boolean isBoxHidden(Entity entity) {
+		return Config.get().targetOnly && entity != target;
 	}
 }

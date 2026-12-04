@@ -3,12 +3,11 @@
 	"id": "flatboxplus",
 	"version": "${version}",
 	"name": "FlatBox+",
-	"description": "Flat, hollow 2D hitboxes with a target-only mode. Press Right Shift in game to configure.",
+	"description": "Flat, hollow 2D hitboxes with a mode that boxes only what you aim at. Press Right Shift in game to configure.",
 	"authors": ["nezzyghost75lime-design"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
 	"entrypoints": { "client": ["dev.nezzyghost.flatboxplus.FlatBoxPlus"] },
-	"mixins": ["flatboxplus.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.18.0",
 		"minecraft": "1.21.11",

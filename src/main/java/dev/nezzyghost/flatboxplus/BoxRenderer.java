@@ -28,14 +28,15 @@ public final class BoxRenderer {
 		double maxDistance = (double) config.range * config.range;
 
 		for (Entity entity : client.level.entitiesForRendering()) {
-			if (!Targeting.isBoxed(client, entity) || Targeting.isHidden(entity)) {
+			if (!Targeting.isBoxed(client, entity) || Targeting.isBoxHidden(entity)) {
 				continue;
 			}
 			Vec3 position = entity.getPosition(partial);
-			if (position.distanceToSqr(camera) > maxDistance) {
+			AABB box = entity.getBoundingBox().move(position.subtract(entity.position()));
+			// Measured to the nearest edge of the hitbox. The target is already known to be in range.
+			if (entity != Targeting.target() && box.distanceToSqr(camera) > maxDistance) {
 				continue;
 			}
-			AABB box = entity.getBoundingBox().move(position.subtract(entity.position()));
 			int color = 0xFF000000 | (entity == Targeting.target() ? config.targetColor : config.normalColor);
 			drawFlat(box, camera, color, config.thickness);
 			lastCount++;

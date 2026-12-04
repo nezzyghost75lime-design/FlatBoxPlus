@@ -28,12 +28,12 @@ public class ConfigScreen extends Screen {
 		top = Math.max(24, height / 2 - 90);
 
 		toggle(left, top, "FlatBox+", () -> config.enabled, () -> config.enabled = !config.enabled);
-		toggle(right, top, "Target-only", () -> config.targetOnly, () -> config.targetOnly = !config.targetOnly);
+		toggle(right, top, "Target-only boxes", () -> config.targetOnly, () -> config.targetOnly = !config.targetOnly);
 		toggle(left, top + 24, "Players", () -> config.players, () -> config.players = !config.players);
 		toggle(right, top + 24, "Mobs", () -> config.mobs, () -> config.mobs = !config.mobs);
 
 		addRenderableWidget(new IntSlider(left, top + 48, "Thickness", 1, 10, config.thickness, v -> config.thickness = v));
-		addRenderableWidget(new IntSlider(right, top + 48, "Range", 4, 128, config.range, v -> config.range = v));
+		addRenderableWidget(new IntSlider(right, top + 48, "Range (blocks)", 3, 64, config.range, v -> config.range = v));
 
 		colorBox(left, top + 90, config.normalColor, v -> config.normalColor = v);
 		colorBox(right, top + 90, config.targetColor, v -> config.targetColor = v);

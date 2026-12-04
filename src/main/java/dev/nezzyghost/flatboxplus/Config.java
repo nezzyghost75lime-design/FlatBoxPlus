@@ -39,7 +39,7 @@ public final class Config {
 				Config loaded = GSON.fromJson(Files.readString(path()), Config.class);
 				if (loaded != null) {
 					loaded.thickness = Math.clamp(loaded.thickness, 1, 10);
-					loaded.range = Math.clamp(loaded.range, 4, 128);
+					loaded.range = Math.clamp(loaded.range, 3, 64);
 					return loaded;
 				}
 			}

@@ -6,6 +6,9 @@ import dev.nezzyghost.flatboxplus.Targeting;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.pig.Pig;
 
 @SuppressWarnings("UnstableApiUsage")
 public class FlatBoxTest implements FabricClientGameTest {
@@ -18,7 +21,13 @@ public class FlatBoxTest implements FabricClientGameTest {
 			world.getServer().runCommand("execute at @p run summon minecraft:pig ~ ~ ~4 {NoAI:1b}");
 			world.getServer().runCommand("execute at @p run summon minecraft:cow ~2.5 ~ ~5 {NoAI:1b}");
 			context.waitTicks(40);
-			world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ facing entity @e[type=pig,limit=1] feet");
+			context.runOnClient(client -> {
+				for (Entity entity : client.level.entitiesForRendering()) {
+					if (entity instanceof Pig) {
+						client.player.lookAt(EntityAnchorArgument.Anchor.EYES, entity.getBoundingBox().getCenter());
+					}
+				}
+			});
 			context.waitTicks(20);
 			context.takeScreenshot("boxes");
 			context.runOnClient(client -> {

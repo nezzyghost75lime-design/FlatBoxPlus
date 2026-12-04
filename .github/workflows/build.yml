@@ -22,6 +22,11 @@ jobs:
           set -o pipefail
           chmod +x ./gradlew
           ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: Show gizmo call order
+        run: |
+          JAR=$(find .gradle ~/.gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | head -1)
+          javap -p -c -classpath "$JAR" net.minecraft.client.renderer.LevelRenderer \
+            | awk '/^  [a-zA-Z].*\(/{m=$0} /invoke.*(Gizmo|gizmo)/{sub(/.*\/\/ /,""); print m " -> " $0}' | tee -a build.log
       - name: Test in the real game
         id: test
         run: |

@@ -18,6 +18,11 @@ public final class Config {
 	public int targetColor = 0x00FF00;
 	public int thickness = 3;
 	public int range = 32;
+	public int lineOpacity = 100;
+	public boolean fill = false;
+	public int fillOpacity = 25;
+	public boolean corners = false;
+	public boolean fade = false;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static Config instance;
@@ -40,6 +45,8 @@ public final class Config {
 				if (loaded != null) {
 					loaded.thickness = Math.clamp(loaded.thickness, 1, 10);
 					loaded.range = Math.clamp(loaded.range, 3, 64);
+					loaded.lineOpacity = Math.clamp(loaded.lineOpacity, 10, 100);
+					loaded.fillOpacity = Math.clamp(loaded.fillOpacity, 5, 80);
 					return loaded;
 				}
 			}
@@ -47,6 +54,23 @@ public final class Config {
 			FlatBoxPlus.LOGGER.warn("Could not read config, using defaults", e);
 		}
 		return new Config();
+	}
+
+	/** An editable copy, so the menu can be cancelled. */
+	public Config copy() {
+		return GSON.fromJson(GSON.toJson(this), Config.class);
+	}
+
+	/** Makes these settings the active ones and saves them. */
+	public void apply() {
+		instance = this;
+		save();
+	}
+
+	/** A colour with an opacity given in percent. */
+	public static int argb(int rgb, float percent) {
+		int alpha = Math.clamp(Math.round(percent * 2.55F), 0, 255);
+		return alpha << 24 | (rgb & 0xFFFFFF);
 	}
 
 	public void save() {

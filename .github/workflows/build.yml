@@ -34,11 +34,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          JAR=build/libs/flatboxplus-1.1.0.jar
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release upload v1.1.0 "$JAR" --clobber
+          JAR=build/libs/flatboxplus-1.2.0.jar
+          if gh release view v1.2.0 >/dev/null 2>&1; then
+            gh release upload v1.2.0 "$JAR" --clobber
           else
-            gh release create v1.1.0 "$JAR" --target "$GITHUB_SHA" --title "FlatBox+ 1.1.0" --notes "For Minecraft 1.21.11 with Fabric Loader and Fabric API. Press Right Shift in game for the menu, H to turn it on or off."
+            gh release create v1.2.0 "$JAR" --target "$GITHUB_SHA" --title "FlatBox+ 1.2.0" --notes "For Minecraft 1.21.11 with Fabric Loader and Fabric API. Press Right Shift in game for the menu, H to turn it on or off."
           fi
       - name: Save results to the build-output branch
         if: always()

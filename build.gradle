@@ -2,7 +2,16 @@ plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
 
+repositories {
+	maven { url = 'https://maven.terraformersmc.com/' }
+	maven { url = 'https://maven.nucleoid.xyz/' }
+}
+
 dependencies {
+	// Optional at runtime for players; present when testing.
+	modCompileOnly "com.terraformersmc:modmenu:17.0.0"
+	modLocalRuntime "com.terraformersmc:modmenu:17.0.0"
+	modLocalRuntime "eu.pb4:placeholder-api:2.8.2+1.21.10"
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"

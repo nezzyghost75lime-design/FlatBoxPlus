@@ -3,15 +3,21 @@
 	"id": "flatboxplus",
 	"version": "${version}",
 	"name": "FlatBox+",
-	"description": "Flat, hollow 2D hitboxes with a mode that boxes only what you aim at. Press Right Shift in game to configure.",
+	"description": "Flat, hollow 2D hitboxes with a mode that boxes only what you aim at. Press Right Shift in game or use Mod Menu to configure.",
 	"authors": ["nezzyghost75lime-design"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
-	"entrypoints": { "client": ["dev.nezzyghost.flatboxplus.FlatBoxPlus"] },
+	"entrypoints": {
+		"client": ["dev.nezzyghost.flatboxplus.FlatBoxPlus"],
+		"modmenu": ["dev.nezzyghost.flatboxplus.ModMenuIntegration"]
+	},
 	"depends": {
 		"fabricloader": ">=0.18.0",
 		"minecraft": "1.21.11",
 		"java": ">=21",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }

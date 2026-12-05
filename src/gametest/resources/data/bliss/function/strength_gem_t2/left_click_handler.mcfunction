@@ -1,0 +1,2 @@
+execute unless predicate bliss:is_sneaking unless entity @s[tag=bliss_cooldown_frailer_t2] run function bliss:strength_gem_t2/ability/frailer
+execute if predicate bliss:is_sneaking unless entity @s[tag=bliss_cooldown_propulsion_t2] run function bliss:strength_gem_t2/ability/propulsion

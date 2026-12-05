@@ -1,0 +1,1 @@
+effect give @s minecraft:strength infinite 1 true

@@ -1,0 +1,1 @@
+advancement revoke @s only bliss:strength_gem_t2/right_click

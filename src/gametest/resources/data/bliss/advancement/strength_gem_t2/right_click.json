@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": "Strength Gem II",
+    "description": "Consume a Tier 2 Strength Gem",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "consume_strength_gem_t2": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "minecraft:amethyst_shard"
+          ],
+          "predicates": {
+            "minecraft:custom_data": {
+              "bliss": "strength_gem_t2"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "bliss:strength_gem_t2/right_click"
+  }
+}

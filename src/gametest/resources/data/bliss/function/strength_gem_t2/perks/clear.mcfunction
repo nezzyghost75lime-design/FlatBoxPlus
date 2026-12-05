@@ -1,0 +1,1 @@
+clear @s minecraft:amethyst_shard[minecraft:item_model="bliss:strength_gem_t2",minecraft:custom_data={bliss:"strength_gem_t2"}] 1

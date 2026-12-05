@@ -44,6 +44,27 @@ public class FlatBoxTest implements FabricClientGameTest {
 			state(context, world, "SNEAK LEFT CLICK");
 			context.getInput().releaseKey(options -> options.keyShift);
 
+			// Gem held in the fourth hotbar slot, used again after the real 10 second cooldown.
+			reset(context, world);
+			world.getServer().runCommand("clear @a");
+			world.getServer().runCommand("execute as @a run function bliss:strength_gem_t2/perks/hold");
+			context.getInput().pressKey(options -> options.keyHotbarSlots[3]);
+			context.waitTicks(5);
+			world.getServer().runCommand("clear @a");
+			world.getServer().runCommand("execute as @a run function bliss:strength_gem_t2/perks/hold");
+			context.waitTicks(10);
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(10);
+			state(context, world, "SLOT 4 FIRST USE");
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(10);
+			state(context, world, "SLOT 4 DURING COOLDOWN");
+			context.waitTicks(220);
+			state(context, world, "SLOT 4 COOLDOWN OVER");
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(10);
+			state(context, world, "SLOT 4 SECOND USE");
+
 			reset(context, world);
 			world.getServer().runCommand("kill @a");
 			context.waitTicks(40);

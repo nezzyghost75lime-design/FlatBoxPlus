@@ -1,4 +1,3 @@
 function bliss:clear_effects
 function bliss:strength_gem_t2/perks/revoke_advancement
-function bliss:strength_gem_t2/perks/clear
-function bliss:strength_gem_t2/perks/give
+function bliss:strength_gem_t2/perks/restore

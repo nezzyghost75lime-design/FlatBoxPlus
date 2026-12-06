@@ -20,7 +20,6 @@ public final class IndicatorHud implements HudElement {
 	/** Number of indicators drawn in the last frame, and the colour of the last one (used by the tests). */
 	public static volatile int lastCount;
 	public static volatile int lastColor = -1;
-	public static volatile String lastDebug = "";
 
 	@Override
 	public void render(DrawContext context, RenderTickCounter tickCounter) {
@@ -85,7 +84,6 @@ public final class IndicatorHud implements HudElement {
 			boolean onHitbox = AimMath.rayHitsBox(eye, aim, length, myBox);
 			double distance = onHitbox ? 0.0 : AimMath.rayDistanceToBox(eye, aim, length, myBox);
 			int rgb = AimMath.pickColor(cfg, onHitbox, distance);
-			lastDebug = "eye=" + eye + " aim=" + aim + " headYaw=" + headYaw + " last=" + target.lastHeadYaw + " now=" + target.getHeadYaw() + " yaw=" + target.getYaw() + " pitch=" + target.getPitch() + " box=" + myBox + " hit=" + onHitbox + " dist=" + distance;
 			int argb = (alpha << 24) | rgb;
 
 			// --- Where to draw it ---

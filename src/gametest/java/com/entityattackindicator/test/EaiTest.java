@@ -45,11 +45,10 @@ public class EaiTest implements FabricClientGameTest {
 			context.waitTicks(40);
 
 			// 1) Zombie looks at me: green.
-			world.getServer().runCommand("execute as @e[type=zombie] at @s run tp @s ~ ~ ~ facing entity @p eyes");
+			world.getServer().runCommand("execute as @e[type=zombie] at @s anchored eyes run tp @s ~ ~ ~ facing entity @p eyes");
 			context.waitTicks(10);
 			context.takeScreenshot("green-aimed-at-me");
 			context.runOnClient(client -> {
-				System.out.println("EAI DEBUG " + IndicatorHud.lastDebug);
 				System.out.println("EAI facing me: count=" + IndicatorHud.lastCount + " color=" + hex(IndicatorHud.lastColor));
 				check(IndicatorHud.lastCount == 1, "one indicator drawn, got " + IndicatorHud.lastCount);
 				check(IndicatorHud.lastColor == EaiConfig.get().greenColor, "green when aimed at me");
@@ -75,7 +74,7 @@ public class EaiTest implements FabricClientGameTest {
 				System.out.println("EAI near miss (fade): color=" + hex(col));
 				check(col != c.redColor && col != c.greenColor && col != -1, "fade colour is a mix, got " + hex(col));
 			});
-			world.getServer().runCommand("execute as @e[type=zombie] at @s run tp @s ~ ~ ~ facing entity @p eyes");
+			world.getServer().runCommand("execute as @e[type=zombie] at @s anchored eyes run tp @s ~ ~ ~ facing entity @p eyes");
 			context.waitTicks(5);
 			context.runOnClient(client -> check(IndicatorHud.lastColor == EaiConfig.get().greenColor, "fade mode still snaps to green"));
 
@@ -89,7 +88,7 @@ public class EaiTest implements FabricClientGameTest {
 
 			// 4) Every shape, drawn on the zombie.
 			context.runOnClient(client -> EaiConfig.get().smoothFade = false);
-			world.getServer().runCommand("execute as @e[type=zombie] at @s run tp @s ~ ~ ~ facing entity @p eyes");
+			world.getServer().runCommand("execute as @e[type=zombie] at @s anchored eyes run tp @s ~ ~ ~ facing entity @p eyes");
 			for (IndicatorShape shape : IndicatorShape.values()) {
 				context.runOnClient(client -> {
 					EaiConfig c = EaiConfig.get();

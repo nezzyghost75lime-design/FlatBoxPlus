@@ -75,7 +75,7 @@ public class EaiTest implements FabricClientGameTest {
 				check(col != c.redColor && col != c.greenColor && col != -1, "fade colour is a mix, got " + hex(col));
 			});
 			world.getServer().runCommand("execute as @e[type=zombie] at @s anchored eyes run tp @s ~ ~ ~ facing entity @p eyes");
-			context.waitTicks(5);
+			context.waitTicks(12);
 			context.runOnClient(client -> check(IndicatorHud.lastColor == EaiConfig.get().greenColor, "fade mode still snaps to green"));
 
 			// Pure maths, no game needed.

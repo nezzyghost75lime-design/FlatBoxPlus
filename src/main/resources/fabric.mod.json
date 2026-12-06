@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "entityattackindicator",
+  "version": "${version}",
+  "name": "Entity Attack Indicator",
+  "description": "Shows a customizable shape on opponents that goes from red to green the closer their aim gets to your hitbox.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.entityattackindicator.EntityAttackIndicatorClient"
+    ],
+    "modmenu": [
+      "com.entityattackindicator.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cloth-config": "*"
+  },
+  "recommends": {
+    "modmenu": "*"
+  }
+}

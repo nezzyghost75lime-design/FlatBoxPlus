@@ -49,6 +49,7 @@ public class EaiTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot("green-aimed-at-me");
 			context.runOnClient(client -> {
+				System.out.println("EAI DEBUG " + IndicatorHud.lastDebug);
 				System.out.println("EAI facing me: count=" + IndicatorHud.lastCount + " color=" + hex(IndicatorHud.lastColor));
 				check(IndicatorHud.lastCount == 1, "one indicator drawn, got " + IndicatorHud.lastCount);
 				check(IndicatorHud.lastColor == EaiConfig.get().greenColor, "green when aimed at me");

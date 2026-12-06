@@ -77,7 +77,7 @@ public final class IndicatorHud implements HudElement {
 			// --- Their aim line ---
 			Vec3d feet = target.getLerpedPos(td);
 			Vec3d eye = feet.add(0.0, target.getEyeHeight(target.getPose()), 0.0);
-			float headYaw = MathHelper.lerpAngleDegrees(td, target.prevHeadYaw, target.getHeadYaw());
+			float headYaw = MathHelper.lerpAngleDegrees(td, target.lastHeadYaw, target.getHeadYaw());
 			Vec3d aim = target.getRotationVector(target.getLerpedPitch(td), headYaw);
 			double length = eye.distanceTo(myBox.getCenter()) + 1.0;
 

@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "cinematiclook",
+	"version": "${version}",
+	"name": "Cinematic Look",
+	"description": "Cinematic post effects, glowing player edges and a purple netherite sword.",
+	"authors": [],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": { "client": ["com.cinematiclook.CinematicLookClient"] },
+	"depends": { "fabricloader": ">=0.18.1", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}

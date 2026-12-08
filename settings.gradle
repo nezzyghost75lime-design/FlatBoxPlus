@@ -9,4 +9,4 @@ pluginManagement {
 	}
 }
 
-rootProject.name = 'entity-attack-indicator'
+rootProject.name = 'cinematic-look'

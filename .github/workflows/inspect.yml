@@ -24,6 +24,9 @@ jobs:
           for c in net.minecraft.client.render.GameRenderer net.minecraft.client.gl.PostEffectProcessor net.minecraft.client.gl.PostEffectPass net.minecraft.client.gl.ShaderLoader net.minecraft.client.MinecraftClient net.minecraft.client.render.entity.EntityRenderer net.minecraft.client.render.entity.state.EntityRenderState net.minecraft.client.render.OutlineVertexConsumerProvider net.minecraft.client.render.WorldRenderer net.minecraft.entity.Entity net.minecraft.client.render.RenderTickCounter net.minecraft.client.gl.Framebuffer net.minecraft.client.gl.ShaderProgram net.minecraft.client.gl.PostEffectPipeline; do
             javap -p -cp "$J" "$c" > "/tmp/out/$c.txt" 2>&1 || true
           done
+          for c in net.minecraft.client.render.GameRenderer net.minecraft.client.render.entity.EntityRenderer net.minecraft.client.MinecraftClient net.minecraft.entity.Entity net.minecraft.client.render.WorldRenderer; do
+            javap -p -c -cp "$J" "$c" > "/tmp/out/code-$c.txt" 2>&1 || true
+          done
           unzip -l "$J" | grep -E "post_effect|shaders/post|entity_outline|transparency" > /tmp/out/jarlist.txt || true
           unzip -p "$J" assets/minecraft/post_effect/entity_outline.json > /tmp/out/entity_outline.json 2>/dev/null || true
           unzip -p "$J" assets/minecraft/post_effect/blur.json > /tmp/out/blur.json 2>/dev/null || true

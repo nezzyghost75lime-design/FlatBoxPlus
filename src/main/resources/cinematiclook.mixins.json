@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.cinematiclook.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"EntityMixin",
+		"GameRendererAccessor",
+		"GameRendererMixin",
+		"MinecraftClientMixin",
+		"ShaderLoaderAccessor"
+	],
+	"injectors": { "defaultRequire": 1 }
+}

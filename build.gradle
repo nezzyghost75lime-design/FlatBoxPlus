@@ -33,7 +33,7 @@ dependencies {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "entityattackindicator-test"
+		modId = "cinematiclook-test"
 		enableGameTests = false
 	}
 }

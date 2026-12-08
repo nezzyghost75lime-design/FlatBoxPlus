@@ -3,10 +3,21 @@
 	"id": "cinematiclook",
 	"version": "${version}",
 	"name": "Cinematic Look",
-	"description": "Cinematic post effects, glowing player edges and a purple netherite sword.",
+	"description": "Cinematic post effects (bloom, chromatic aberration, vignette, film grain, colour grading), a glowing edge on players and a purple netherite sword.",
 	"authors": [],
 	"license": "MIT",
 	"environment": "client",
-	"entrypoints": { "client": ["com.cinematiclook.CinematicLookClient"] },
-	"depends": { "fabricloader": ">=0.18.1", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+	"entrypoints": {
+		"client": ["com.cinematiclook.CinematicLookClient"],
+		"modmenu": ["com.cinematiclook.ModMenuIntegration"]
+	},
+	"mixins": ["cinematiclook.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*",
+		"cloth-config": "*"
+	},
+	"recommends": { "modmenu": "*" }
 }

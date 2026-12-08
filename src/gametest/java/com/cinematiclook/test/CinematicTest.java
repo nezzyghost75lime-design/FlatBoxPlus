@@ -20,8 +20,8 @@ public class CinematicTest implements FabricClientGameTest {
 			world.getClientWorld().waitForChunksRender();
 			world.getServer().runCommand("time set 6000");
 			world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
-			world.getServer().runCommand("execute at @p run summon minecraft:zombie ~ ~ ~4 {NoAI:1b,Silent:1b,PersistenceRequired:1b,CustomName:'\"Target\"',equipment:{mainhand:{id:\"minecraft:netherite_sword\",count:1},head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}");
-			world.getServer().runCommand("give @p minecraft:netherite_sword");
+			world.getServer().runCommand("execute at @p run summon minecraft:zombie ~ ~ ~4 {NoAI:1b,Silent:1b,PersistenceRequired:1b,CustomName:'\"Target\"',equipment:{mainhand:{id:\"minecraft:netherite_sword\",count:1,components:{\"minecraft:enchantment_glint_override\":true}},head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}");
+			world.getServer().runCommand("give @p minecraft:netherite_sword[minecraft:enchantments={\"minecraft:sharpness\":5}]");
 			world.getServer().runCommand("execute as @e[type=zombie] at @s anchored eyes run tp @s ~ ~ ~ facing entity @p eyes");
 			context.runOnClient(client -> {
 				CinematicConfig c = CinematicConfig.get();

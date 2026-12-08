@@ -30,6 +30,7 @@ public final class ConfigScreenBuilder {
 		slider(fx, eb, "Bloom (glow)", c.bloom, d.bloom, 0, 100, v -> c.bloom = v);
 		slider(fx, eb, "Bloom threshold", c.bloomThreshold, d.bloomThreshold, 0, 100, v -> c.bloomThreshold = v);
 		slider(fx, eb, "Bloom size", c.bloomRadius, d.bloomRadius, 1, 30, v -> c.bloomRadius = v);
+		slider(fx, eb, "Enchant glint glow", c.glintGlow, d.glintGlow, 0, 100, v -> c.glintGlow = v);
 		slider(fx, eb, "Chromatic aberration", c.aberration, d.aberration, 0, 100, v -> c.aberration = v);
 		slider(fx, eb, "Vignette", c.vignette, d.vignette, 0, 100, v -> c.vignette = v);
 		slider(fx, eb, "Film grain", c.grain, d.grain, 0, 100, v -> c.grain = v);

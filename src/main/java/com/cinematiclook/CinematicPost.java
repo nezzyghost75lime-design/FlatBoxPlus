@@ -74,7 +74,7 @@ public final class CinematicPost {
 		double tb = 1.0 - warm * 0.30;
 		String a = "[" + f(c.aberration / 100.0) + "," + f(c.vignette / 100.0) + "," + f(c.grain / 100.0) + "," + f(c.bloom / 100.0) + "]";
 		String b = "[" + f(c.bloomThreshold / 100.0) + "," + f(Math.max(1, c.bloomRadius)) + "," + f(c.saturation / 100.0) + "," + f(c.contrast / 100.0) + "]";
-		String t = "[" + f(tr) + ",1.0," + f(tb) + ",0.0]";
+		String t = "[" + f(tr) + ",1.0," + f(tb) + "," + f(c.glintGlow / 100.0) + "]";
 		return """
 			{
 			  "targets": { "swap": {} },

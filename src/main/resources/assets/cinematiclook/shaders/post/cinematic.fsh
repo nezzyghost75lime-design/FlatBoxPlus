@@ -5,7 +5,7 @@ uniform sampler2D InSampler;
 layout(std140) uniform CinematicConfig {
     vec4 A; // x aberration, y vignette, z grain, w bloom strength
     vec4 B; // x bloom threshold, y bloom radius (px at 1080p), z saturation, w contrast
-    vec4 C; // rgb colour multiplier (warmth)
+    vec4 C; // rgb colour multiplier (warmth), w = enchantment glint glow
 };
 
 in vec2 texCoord;
@@ -46,6 +46,21 @@ void main() {
             glow += s * k * k;
         }
         col += glow / 24.0 * A.w * 4.0;
+    }
+
+    // Enchantment glint glow: the purple shimmer on enchanted items shines a little.
+    if (C.w > 0.0) {
+        float scale = size.y / 1080.0;
+        vec3 shine = vec3(0.0);
+        for (int i = 0; i < 16; i++) {
+            float t = (float(i) + 0.5) / 16.0;
+            float ang = float(i) * 2.39996;
+            float r = sqrt(t) * 6.0 * scale;
+            vec3 s = texture(InSampler, uv + vec2(cos(ang), sin(ang)) * r / size).rgb;
+            float purple = clamp((s.b - s.g * 1.7) * 3.0, 0.0, 1.0) * step(0.18, s.r);
+            shine += s * purple;
+        }
+        col += shine / 16.0 * C.w * 3.0;
     }
 
     // Colour grading.

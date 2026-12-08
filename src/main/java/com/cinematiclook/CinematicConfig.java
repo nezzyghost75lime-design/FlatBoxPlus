@@ -27,6 +27,7 @@ public class CinematicConfig {
 	public int bloomRadius = 8;       // glow size
 	public int saturation = 115;      // 100 = normal
 	public int contrast = 105;        // 100 = normal
+	public int glintGlow = 60;        // shine on enchantment glints (the purple shimmer)
 	public int warmth = 0;            // -50 cool (blue) .. +50 warm (orange)
 
 	// --- Glowing edge ---

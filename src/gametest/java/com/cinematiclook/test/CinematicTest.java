@@ -65,7 +65,7 @@ public class CinematicTest implements FabricClientGameTest {
 			// Glowing edge off, still fine.
 			context.runOnClient(client -> {
 				CinematicConfig c = CinematicConfig.get();
-				c.aberration = 35; c.bloom = 35; c.vignette = 40; c.grain = 25; c.warmth = 0;
+				c.aberration = 35; c.bloom = 30; c.vignette = 40; c.grain = 25; c.warmth = 0;
 				c.outline = false;
 				CinematicConfig.save();
 			});

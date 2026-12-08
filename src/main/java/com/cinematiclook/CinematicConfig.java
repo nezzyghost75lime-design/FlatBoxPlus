@@ -22,8 +22,8 @@ public class CinematicConfig {
 	public int aberration = 35;       // colour fringes towards the screen edges
 	public int vignette = 40;         // dark corners
 	public int grain = 25;            // film grain
-	public int bloom = 35;            // glow around bright things
-	public int bloomThreshold = 55;   // how bright something must be to glow
+	public int bloom = 30;            // glow around bright things
+	public int bloomThreshold = 80;   // how bright something must be to glow
 	public int bloomRadius = 8;       // glow size
 	public int saturation = 115;      // 100 = normal
 	public int contrast = 105;        // 100 = normal

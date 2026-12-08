@@ -41,9 +41,11 @@ void main() {
             float r = sqrt(t) * B.y * scale * 2.0;
             vec2 off = vec2(cos(ang), sin(ang)) * r / size;
             vec3 s = texture(InSampler, uv + off).rgb;
-            glow += max(s - vec3(B.x), vec3(0.0));
+            float l = dot(s, vec3(0.299, 0.587, 0.114));
+            float k = clamp((l - B.x) / max(1.0 - B.x, 0.05), 0.0, 1.0);
+            glow += s * k * k;
         }
-        col += glow / 24.0 * A.w * 3.0;
+        col += glow / 24.0 * A.w * 4.0;
     }
 
     // Colour grading.

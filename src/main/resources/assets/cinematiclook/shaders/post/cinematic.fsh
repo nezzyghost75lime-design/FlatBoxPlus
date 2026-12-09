@@ -126,5 +126,7 @@ void main() {
     col = mix(vec3(l2), col, B.y);
     col = (col - 0.5) * B.z + 0.5;
 
-    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    float dd = texture(DepthSampler, uv).r;
+    float ld = linearDepth(dd);
+    fragColor = vec4(dd, clamp(ld / 30.0, 0.0, 1.0), F.x, 1.0);
 }

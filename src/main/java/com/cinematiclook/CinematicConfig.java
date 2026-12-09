@@ -18,23 +18,41 @@ public class CinematicConfig {
 
 	public boolean enabled = true;
 
-	// --- Screen effects (all in percent, 0 = off) ---
-	public int aberration = 35;       // colour fringes towards the screen edges
-	public int vignette = 40;         // dark corners
-	public int grain = 25;            // film grain
-	public int bloom = 30;            // glow around bright things
+	// --- Glow ---
+	public int bloom = 30;            // glow around bright things (percent)
 	public int bloomThreshold = 80;   // how bright something must be to glow
 	public int bloomRadius = 8;       // glow size
-	public int saturation = 115;      // 100 = normal
-	public int contrast = 105;        // 100 = normal
-	public int glintGlow = 60;        // shine on enchantment glints (the purple shimmer)
-	public int warmth = 0;            // -50 cool (blue) .. +50 warm (orange)
+	public int fireGlow = 60;         // extra glow on fire and lava (percent)
 
-	// --- Glowing edge ---
-	public boolean outline = true;
-	public int outlineColor = 0xBFEFFF;
+	// --- Colour ---
+	public ColorTheme theme = ColorTheme.OFF;
+	public int themeStrength = 50;
+	public int themeShadow = 0x2A4A9A;     // used by the "Custom colours" theme
+	public int themeHighlight = 0xFFB060;
+	public int saturation = 100;      // 100 = normal
+	public int contrast = 100;        // 100 = normal
+
+	// --- Spider-Verse split ---
+	public boolean spiderVerse = false;
+	public int spiderStrength = 50;
+
+	// --- Background blur while moving ---
+	public boolean motionBlur = true;
+	public int blurStrength = 50;     // percent
+	public int blurStartDistance = 8; // blocks: closer than this stays sharp
+
+	// --- Glowing edge around players (old effect, off by default) ---
+	public boolean outline = false;
+	public int outlineColor = 0xFFFFFF;
 	public int outlineRange = 64;
 	public boolean outlineMobs = false;
+
+	public ColorTheme.Pair colours() {
+		if (theme == ColorTheme.CUSTOM) {
+			return new ColorTheme.Pair(themeShadow, themeHighlight);
+		}
+		return new ColorTheme.Pair(theme.shadow, theme.highlight);
+	}
 
 	public static CinematicConfig get() {
 		return instance;
@@ -46,6 +64,9 @@ public class CinematicConfig {
 				CinematicConfig loaded = GSON.fromJson(Files.readString(PATH), CinematicConfig.class);
 				if (loaded != null) {
 					instance = loaded;
+					if (instance.theme == null) {
+						instance.theme = ColorTheme.OFF;
+					}
 				}
 			}
 		} catch (Exception e) {
@@ -62,10 +83,5 @@ public class CinematicConfig {
 			CinematicLookClient.LOGGER.warn("Could not save the config", e);
 		}
 		version++;
-	}
-
-	public static void reset() {
-		instance = new CinematicConfig();
-		save();
 	}
 }

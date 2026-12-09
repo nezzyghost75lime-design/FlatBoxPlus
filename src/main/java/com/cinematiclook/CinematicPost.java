@@ -15,9 +15,18 @@ import java.util.Locale;
 /** Builds the full-screen effect from the current settings. */
 public final class CinematicPost {
 	public static final Identifier ID = Identifier.of("cinematiclook", "main");
+	public static final int BLUR_LEVELS = 6;
 
 	private static PostEffectProcessor processor;
 	private static int builtVersion = -1;
+	private static int builtLevel = -1;
+	private static float builtFar = -1;
+
+	/** How much the blur is on right now, 0 to BLUR_LEVELS (set from the client tick). */
+	public static volatile int blurLevel = 0;
+	/** Used by the tests to force a blur level, -1 = off. */
+	public static volatile int forcedBlurLevel = -1;
+
 	public static volatile String lastError = null;
 	public static volatile int buildCount = 0;
 	public static volatile int frames = 0;
@@ -25,9 +34,14 @@ public final class CinematicPost {
 	private CinematicPost() {
 	}
 
+	private static int level() {
+		return forcedBlurLevel >= 0 ? forcedBlurLevel : blurLevel;
+	}
+
 	public static PostEffectProcessor get(MinecraftClient mc) {
-		if (builtVersion != CinematicConfig.version || processor == null && lastError == null) {
-			rebuild(mc);
+		float far = mc.gameRenderer.getFarPlaneDistance();
+		if (builtVersion != CinematicConfig.version || builtLevel != level() || Math.abs(builtFar - far) > 0.5f) {
+			rebuild(mc, far);
 		}
 		if (processor != null) {
 			frames++;
@@ -35,19 +49,17 @@ public final class CinematicPost {
 		return processor;
 	}
 
-	public static void invalidate() {
-		builtVersion = -1;
-	}
-
-	private static void rebuild(MinecraftClient mc) {
+	private static void rebuild(MinecraftClient mc, float far) {
 		if (processor != null) {
 			processor.close();
 			processor = null;
 		}
 		builtVersion = CinematicConfig.version;
+		builtLevel = level();
+		builtFar = far;
 		lastError = null;
 		try {
-			JsonElement json = JsonParser.parseString(buildJson(CinematicConfig.get()));
+			JsonElement json = JsonParser.parseString(buildJson(CinematicConfig.get(), builtLevel, far));
 			PostEffectPipeline pipeline = PostEffectPipeline.CODEC.parse(JsonOps.INSTANCE, json).result()
 				.orElseThrow(() -> new IllegalStateException("Could not read the effect definition"));
 			processor = PostEffectProcessor.parseEffect(
@@ -68,13 +80,19 @@ public final class CinematicPost {
 		return String.format(Locale.ROOT, "%.4f", v);
 	}
 
-	static String buildJson(CinematicConfig c) {
-		double warm = c.warmth / 100.0;
-		double tr = 1.0 + warm * 0.30;
-		double tb = 1.0 - warm * 0.30;
-		String a = "[" + f(c.aberration / 100.0) + "," + f(c.vignette / 100.0) + "," + f(c.grain / 100.0) + "," + f(c.bloom / 100.0) + "]";
-		String b = "[" + f(c.bloomThreshold / 100.0) + "," + f(Math.max(1, c.bloomRadius)) + "," + f(c.saturation / 100.0) + "," + f(c.contrast / 100.0) + "]";
-		String t = "[" + f(tr) + ",1.0," + f(tb) + "," + f(c.glintGlow / 100.0) + "]";
+	private static String rgb(int c, double w) {
+		return "[" + f(((c >> 16) & 255) / 255.0) + "," + f(((c >> 8) & 255) / 255.0) + "," + f((c & 255) / 255.0) + "," + f(w) + "]";
+	}
+
+	static String buildJson(CinematicConfig c, int level, float far) {
+		ColorTheme.Pair col = c.colours();
+		boolean themeOn = c.theme != ColorTheme.OFF;
+		double blurAmount = c.motionBlur ? (level / (double) BLUR_LEVELS) * (c.blurStrength / 100.0) : 0.0;
+		String a = "[" + f(c.bloom / 100.0) + "," + f(c.bloomThreshold / 100.0) + "," + f(Math.max(1, c.bloomRadius)) + "," + f(c.fireGlow / 100.0) + "]";
+		String b = "[" + f(c.spiderVerse ? c.spiderStrength / 100.0 : 0.0) + "," + f(c.saturation / 100.0) + "," + f(c.contrast / 100.0) + "," + f(themeOn ? c.themeStrength / 100.0 : 0.0) + "]";
+		String cc = rgb(col.shadow(), blurAmount);
+		String d = rgb(col.highlight(), Math.max(1, c.blurStartDistance));
+		String e = "[" + f(far) + ",0.05,18.0,0.0]";
 		return """
 			{
 			  "targets": { "swap": {} },
@@ -82,13 +100,18 @@ public final class CinematicPost {
 			    {
 			      "vertex_shader": "minecraft:core/screenquad",
 			      "fragment_shader": "cinematiclook:post/cinematic",
-			      "inputs": [ { "sampler_name": "In", "target": "minecraft:main", "bilinear": true } ],
+			      "inputs": [
+			        { "sampler_name": "In", "target": "minecraft:main", "bilinear": true },
+			        { "sampler_name": "Depth", "target": "minecraft:main", "use_depth_buffer": true }
+			      ],
 			      "output": "swap",
 			      "uniforms": {
 			        "CinematicConfig": [
 			          { "name": "A", "type": "vec4", "value": %s },
 			          { "name": "B", "type": "vec4", "value": %s },
-			          { "name": "C", "type": "vec4", "value": %s }
+			          { "name": "C", "type": "vec4", "value": %s },
+			          { "name": "D", "type": "vec4", "value": %s },
+			          { "name": "E", "type": "vec4", "value": %s }
 			        ]
 			      }
 			    },
@@ -103,6 +126,6 @@ public final class CinematicPost {
 			    }
 			  ]
 			}
-			""".formatted(a, b, t);
+			""".formatted(a, b, cc, d, e);
 	}
 }

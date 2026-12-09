@@ -9,6 +9,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,8 +41,27 @@ public class CinematicLookClient implements ClientModInitializer {
 				client.setScreen(ConfigScreenBuilder.build(client.currentScreen));
 			}
 			applyPostEffect(client);
+			updateBlurLevel(client);
 		});
 		LOGGER.info("Cinematic Look loaded");
+	}
+
+	private static double smoothed = 0.0;
+
+	/** Works out how fast you are moving and turns it into a blur level from 0 to 6. */
+	private static void updateBlurLevel(MinecraftClient client) {
+		double target = 0.0;
+		if (client.player != null && client.currentScreen == null) {
+			Vec3d v = client.player.getVelocity();
+			double horizontal = Math.hypot(v.x, v.z);
+			// Walking is about 0.1 blocks per tick, sprinting about 0.13, so blur ramps up quickly.
+			target = Math.min(1.0, horizontal / 0.11);
+			if (!client.player.isOnGround() || client.player.isGliding()) {
+				target = Math.max(target, Math.min(1.0, Math.abs(v.y) / 0.5));
+			}
+		}
+		smoothed += (target - smoothed) * 0.2;
+		CinematicPost.blurLevel = (int) Math.round(smoothed * CinematicPost.BLUR_LEVELS);
 	}
 
 	/** Switches vanilla's post effect slot to ours (or back off) without touching anything vanilla uses. */

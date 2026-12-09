@@ -98,6 +98,15 @@ public class CinematicTest implements FabricClientGameTest {
 
 			context.runOnClient(client -> {
 				CinematicConfig c = CinematicConfig.get();
+				c.theme = ColorTheme.PURPLE_GOLD;
+				c.themeStrength = 70;
+				c.spiderVerse = true;
+				CinematicConfig.save();
+			});
+			context.waitTicks(15);
+			context.takeScreenshot("5b-purple-gold-spiderverse");
+			context.runOnClient(client -> {
+				CinematicConfig c = CinematicConfig.get();
 				c.spiderVerse = false;
 				c.fireGlow = 0;
 				CinematicConfig.save();

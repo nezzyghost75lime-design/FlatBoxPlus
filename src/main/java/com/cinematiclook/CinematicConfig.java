@@ -43,8 +43,8 @@ public class CinematicConfig {
 
 	// --- Glowing edge around players (old effect, off by default) ---
 	public boolean rim = true;
-	public int rimStrength = 70;
-	public int rimRange = 16;
+	public int rimStrength = 100;
+	public int rimRange = 24;
 	public int rimThickness = 2;
 
 	public boolean outline = false;

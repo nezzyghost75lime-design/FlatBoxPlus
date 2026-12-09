@@ -86,7 +86,7 @@ void main() {
                 float facing = 0.3 + 0.7 * max(dot(vec2(dir.x, -dir.y), lightDir), 0.0);
                 rim = max(rim, edge * facing);
             }
-            float fade = 1.0 - smoothstep(F.y * 0.6, F.y, d0);
+            float fade = 1.0 - smoothstep(F.y * 0.75, F.y, d0);
             vec3 base = texture(InSampler, uv).rgb;
             col = mix(col, vec3(1.0), clamp(rim * fade * F.x, 0.0, 1.0));
             col += vec3(1.0, 0.97, 0.9) * rim * fade * F.x * 0.25 * (0.5 + luma(base));

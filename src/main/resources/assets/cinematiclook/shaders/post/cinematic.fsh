@@ -9,6 +9,7 @@ layout(std140) uniform CinematicConfig {
     vec4 C; // rgb theme shadow colour, w blur amount (0 = none)
     vec4 D; // rgb theme highlight colour, w blur start distance (blocks)
     vec4 E; // x far plane, y near plane, z max blur radius (px at 1080p)
+    vec4 F; // x rim light strength, y rim range (blocks), z rim thickness (px at 1080p)
 };
 
 in vec2 texCoord;
@@ -66,6 +67,29 @@ void main() {
                 wsum += w;
             }
             col = sum / wsum;
+        }
+    }
+
+    // Rim light: a thin bright edge where a near thing meets something farther behind it.
+    if (F.x > 0.0) {
+        float d0 = linearDepth(texture(DepthSampler, uv).r);
+        if (d0 < F.y) {
+            float px = max(1.0, F.z * scale);
+            vec2 lightDir = normalize(vec2(-0.55, 0.85));
+            float rim = 0.0;
+            for (int i = 0; i < 8; i++) {
+                float a = float(i) * 0.785398;
+                vec2 dir = vec2(cos(a), sin(a));
+                float dn = linearDepth(texture(DepthSampler, uv + dir * px / size).r);
+                float edge = clamp((dn - d0) / (d0 * 0.05 + 0.08), 0.0, 1.0);
+                // Edges that face the light shine most; the rest keeps a faint shine.
+                float facing = 0.3 + 0.7 * max(dot(vec2(dir.x, -dir.y), lightDir), 0.0);
+                rim = max(rim, edge * facing);
+            }
+            float fade = 1.0 - smoothstep(F.y * 0.6, F.y, d0);
+            vec3 base = texture(InSampler, uv).rgb;
+            col = mix(col, vec3(1.0), clamp(rim * fade * F.x, 0.0, 1.0));
+            col += vec3(1.0, 0.97, 0.9) * rim * fade * F.x * 0.25 * (0.5 + luma(base));
         }
     }
 

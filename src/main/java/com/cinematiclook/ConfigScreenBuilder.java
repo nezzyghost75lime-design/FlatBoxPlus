@@ -48,6 +48,15 @@ public final class ConfigScreenBuilder {
 		slider(color, eb, "Saturation (%)", c.saturation, d.saturation, 0, 200, v -> c.saturation = v);
 		slider(color, eb, "Contrast (%)", c.contrast, d.contrast, 50, 150, v -> c.contrast = v);
 
+		ConfigCategory rimCat = builder.getOrCreateCategory(Text.literal("Rim light"));
+		rimCat.addEntry(eb.startBooleanToggle(Text.literal("Rim light"), c.rim)
+			.setDefaultValue(d.rim)
+			.setTooltip(Text.literal("A thin bright white shine along the edges of things near you, like the cinematic shots."))
+			.setSaveConsumer(v -> c.rim = v).build());
+		slider(rimCat, eb, "Shine strength", c.rimStrength, d.rimStrength, 0, 100, v -> c.rimStrength = v);
+		slider(rimCat, eb, "Range (blocks)", c.rimRange, d.rimRange, 2, 64, v -> c.rimRange = v);
+		slider(rimCat, eb, "Thickness", c.rimThickness, d.rimThickness, 1, 6, v -> c.rimThickness = v);
+
 		ConfigCategory blur = builder.getOrCreateCategory(Text.literal("Motion blur"));
 		blur.addEntry(eb.startBooleanToggle(Text.literal("Blur the background while moving"), c.motionBlur)
 			.setDefaultValue(d.motionBlur)

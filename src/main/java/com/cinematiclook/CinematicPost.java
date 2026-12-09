@@ -93,6 +93,7 @@ public final class CinematicPost {
 		String cc = rgb(col.shadow(), blurAmount);
 		String d = rgb(col.highlight(), Math.max(1, c.blurStartDistance));
 		String e = "[" + f(far) + ",0.05,18.0,0.0]";
+		String ff = "[" + f(c.rim ? c.rimStrength / 100.0 : 0.0) + "," + f(Math.max(1, c.rimRange)) + "," + f(Math.max(1, c.rimThickness)) + ",0.0]";
 		return """
 			{
 			  "targets": { "swap": {} },
@@ -111,7 +112,8 @@ public final class CinematicPost {
 			          { "name": "B", "type": "vec4", "value": %s },
 			          { "name": "C", "type": "vec4", "value": %s },
 			          { "name": "D", "type": "vec4", "value": %s },
-			          { "name": "E", "type": "vec4", "value": %s }
+			          { "name": "E", "type": "vec4", "value": %s },
+			          { "name": "F", "type": "vec4", "value": %s }
 			        ]
 			      }
 			    },

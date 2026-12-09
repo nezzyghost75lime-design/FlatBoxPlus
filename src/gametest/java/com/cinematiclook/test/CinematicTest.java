@@ -73,6 +73,19 @@ public class CinematicTest implements FabricClientGameTest {
 				built(context, "theme " + theme);
 			}
 			context.runOnClient(client -> {
+				CinematicConfig.get().rim = false;
+				CinematicConfig.save();
+			});
+			context.waitTicks(10);
+			context.takeScreenshot("4b-rim-off");
+			context.runOnClient(client -> {
+				CinematicConfig.get().rim = true;
+				CinematicConfig.save();
+			});
+			context.waitTicks(10);
+			context.takeScreenshot("4c-rim-on");
+			built(context, "rim");
+			context.runOnClient(client -> {
 				CinematicConfig c = CinematicConfig.get();
 				c.theme = ColorTheme.OFF;
 				c.spiderVerse = true;

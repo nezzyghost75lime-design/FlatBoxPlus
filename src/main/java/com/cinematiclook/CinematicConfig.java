@@ -42,6 +42,11 @@ public class CinematicConfig {
 	public int blurStartDistance = 8; // blocks: closer than this stays sharp
 
 	// --- Glowing edge around players (old effect, off by default) ---
+	public boolean rim = true;
+	public int rimStrength = 70;
+	public int rimRange = 16;
+	public int rimThickness = 2;
+
 	public boolean outline = false;
 	public int outlineColor = 0xFFFFFF;
 	public int outlineRange = 64;

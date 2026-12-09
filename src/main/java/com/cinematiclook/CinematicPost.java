@@ -83,7 +83,7 @@ public final class CinematicPost {
 		}
 	}
 
-	private static PostEffectProcessor parse(MinecraftClient mc, String text) {
+	private static PostEffectProcessor parse(MinecraftClient mc, String text) throws Exception {
 		JsonElement json = JsonParser.parseString(text);
 		PostEffectPipeline pipeline = PostEffectPipeline.CODEC.parse(JsonOps.INSTANCE, json).result()
 			.orElseThrow(() -> new IllegalStateException("Could not read the effect definition"));

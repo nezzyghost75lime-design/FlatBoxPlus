@@ -22,6 +22,14 @@ jobs:
           set -o pipefail
           chmod +x ./gradlew
           ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: Dump game sources
+        continue-on-error: true
+        run: |
+          ./gradlew genSources > gen.log 2>&1 || true
+          J=$(find ~/.gradle -name '*sources.jar' -path '*minecraft*' | grep -i 'merged\|minecraft-' | head -3)
+          echo "$J" > srcs.txt
+          mkdir -p srcdump
+          for j in $J; do unzip -o -q $j 'net/minecraft/client/render/GameRenderer.java' 'net/minecraft/client/render/WorldRenderer.java' -d srcdump 2>/dev/null || true; done
       - name: Test in the real game
         id: test
         run: |
@@ -34,7 +42,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out
-          cp build.log test.log /tmp/out/ 2>/dev/null || true
+          cp build.log test.log srcs.txt gen.log /tmp/out/ 2>/dev/null || true
+          cp -r srcdump /tmp/out/ 2>/dev/null || true
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
           find . -path '*screenshots*' -name '*.png' -exec cp {} /tmp/out/ \;
           cd /tmp/out

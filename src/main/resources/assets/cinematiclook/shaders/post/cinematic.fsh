@@ -93,6 +93,12 @@ void main() {
         }
     }
 
+    // World pass (before the hand is drawn) only does blur and rim light.
+    if (E.w < 1.5) {
+        fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        return;
+    }
+
     // Glow: bright things and fire shine softly.
     if (A.x > 0.0 || A.w > 0.0) {
         vec3 glow = vec3(0.0);

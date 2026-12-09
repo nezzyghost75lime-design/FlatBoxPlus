@@ -18,6 +18,7 @@ public final class CinematicPost {
 	public static final int BLUR_LEVELS = 6;
 
 	private static PostEffectProcessor processor;
+	private static PostEffectProcessor worldProcessor;
 	private static int builtVersion = -1;
 	private static int builtLevel = -1;
 	private static float builtFar = -1;
@@ -38,6 +39,16 @@ public final class CinematicPost {
 		return forcedBlurLevel >= 0 ? forcedBlurLevel : blurLevel;
 	}
 
+	/** The part that runs on the world before the hand is drawn (blur and rim light need the real depth). */
+	public static PostEffectProcessor getWorld(MinecraftClient mc) {
+		CinematicConfig c = CinematicConfig.get();
+		if (!c.enabled || (!c.rim && !(c.motionBlur && level() > 0))) {
+			return null;
+		}
+		get(mc);
+		return worldProcessor;
+	}
+
 	public static PostEffectProcessor get(MinecraftClient mc) {
 		float far = mc.gameRenderer.getFarPlaneDistance();
 		if (builtVersion != CinematicConfig.version || builtLevel != level() || Math.abs(builtFar - far) > 0.5f) {
@@ -54,26 +65,35 @@ public final class CinematicPost {
 			processor.close();
 			processor = null;
 		}
+		if (worldProcessor != null) {
+			worldProcessor.close();
+			worldProcessor = null;
+		}
 		builtVersion = CinematicConfig.version;
 		builtLevel = level();
 		builtFar = far;
 		lastError = null;
 		try {
-			JsonElement json = JsonParser.parseString(buildJson(CinematicConfig.get(), builtLevel, far));
-			PostEffectPipeline pipeline = PostEffectPipeline.CODEC.parse(JsonOps.INSTANCE, json).result()
-				.orElseThrow(() -> new IllegalStateException("Could not read the effect definition"));
-			processor = PostEffectProcessor.parseEffect(
-				pipeline,
-				mc.getTextureManager(),
-				DefaultFramebufferSet.MAIN_ONLY,
-				ID,
-				((ShaderLoaderAccessor) mc.getShaderLoader()).cinematiclook$getProjectionMatrix()
-			);
+			processor = parse(mc, buildJson(CinematicConfig.get(), builtLevel, far, 2));
+			worldProcessor = parse(mc, buildJson(CinematicConfig.get(), builtLevel, far, 1));
 			buildCount++;
 		} catch (Exception e) {
 			lastError = e.toString();
 			CinematicLookClient.LOGGER.error("Could not build the cinematic effect", e);
 		}
+	}
+
+	private static PostEffectProcessor parse(MinecraftClient mc, String text) {
+		JsonElement json = JsonParser.parseString(text);
+		PostEffectPipeline pipeline = PostEffectPipeline.CODEC.parse(JsonOps.INSTANCE, json).result()
+			.orElseThrow(() -> new IllegalStateException("Could not read the effect definition"));
+		return PostEffectProcessor.parseEffect(
+			pipeline,
+			mc.getTextureManager(),
+			DefaultFramebufferSet.MAIN_ONLY,
+			ID,
+			((ShaderLoaderAccessor) mc.getShaderLoader()).cinematiclook$getProjectionMatrix()
+		);
 	}
 
 	private static String f(double v) {
@@ -84,15 +104,16 @@ public final class CinematicPost {
 		return "[" + f(((c >> 16) & 255) / 255.0) + "," + f(((c >> 8) & 255) / 255.0) + "," + f((c & 255) / 255.0) + "," + f(w) + "]";
 	}
 
-	static String buildJson(CinematicConfig c, int level, float far) {
+	/** mode 1 = world (before the hand: blur, rim light), mode 2 = everything else, after the hand. */
+	static String buildJson(CinematicConfig c, int level, float far, int mode) {
 		ColorTheme.Pair col = c.colours();
 		boolean themeOn = c.theme != ColorTheme.OFF;
-		double blurAmount = c.motionBlur ? (level / (double) BLUR_LEVELS) * (c.blurStrength / 100.0) : 0.0;
+		double blurAmount = mode == 1 && c.motionBlur ? (level / (double) BLUR_LEVELS) * (c.blurStrength / 100.0) : 0.0;
 		String a = "[" + f(c.bloom / 100.0) + "," + f(c.bloomThreshold / 100.0) + "," + f(Math.max(1, c.bloomRadius)) + "," + f(c.fireGlow / 100.0) + "]";
-		String b = "[" + f(c.spiderVerse ? c.spiderStrength / 100.0 : 0.0) + "," + f(c.saturation / 100.0) + "," + f(c.contrast / 100.0) + "," + f(themeOn ? c.themeStrength / 100.0 : 0.0) + "]";
+		String b = "[" + f(mode == 2 && c.spiderVerse ? c.spiderStrength / 100.0 : 0.0) + "," + f(c.saturation / 100.0) + "," + f(c.contrast / 100.0) + "," + f(mode == 2 && themeOn ? c.themeStrength / 100.0 : 0.0) + "]";
 		String cc = rgb(col.shadow(), blurAmount);
 		String d = rgb(col.highlight(), Math.max(1, c.blurStartDistance));
-		String e = "[" + f(far) + ",0.05,18.0,0.0]";
+		String e = "[" + f(far) + ",0.05,18.0," + mode + ".0]";
 		String ff = "[" + f(c.rim ? c.rimStrength / 100.0 : 0.0) + "," + f(Math.max(1, c.rimRange)) + "," + f(Math.max(1, c.rimThickness)) + ",0.0]";
 		return """
 			{

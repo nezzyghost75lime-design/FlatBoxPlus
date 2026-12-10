@@ -33,7 +33,7 @@ dependencies {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "cinematiclook-test"
+		modId = "rimlight-test"
 		enableGameTests = false
 	}
 }

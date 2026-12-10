@@ -1,6 +1,6 @@
-package com.cinematiclook.mixin;
+package com.rimlight.mixin;
 
-import com.cinematiclook.CinematicPost;
+import com.rimlight.RimPost;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.ShaderLoader;
@@ -30,7 +30,7 @@ public class GameRendererMixin {
 
 	/**
 	 * Vanilla wipes the depth buffer right after the world is drawn (so your hand never clips into walls).
-	 * We run the blur and rim light on the world just before that, while the real depth is still there.
+	 * We run the rim light on the world just before that, while the real depth is still there.
 	 */
 	@Inject(
 		method = "renderWorld",
@@ -40,8 +40,8 @@ public class GameRendererMixin {
 			shift = At.Shift.AFTER
 		)
 	)
-	private void cinematiclook$worldPass(RenderTickCounter tickCounter, CallbackInfo ci) {
-		PostEffectProcessor p = CinematicPost.getWorld(this.client);
+	private void rimlight$worldPass(RenderTickCounter tickCounter, CallbackInfo ci) {
+		PostEffectProcessor p = RimPost.getWorld(this.client);
 		if (p != null) {
 			p.render(this.client.getFramebuffer(), this.pool);
 		}
@@ -58,9 +58,9 @@ public class GameRendererMixin {
 			target = "Lnet/minecraft/client/gl/ShaderLoader;loadPostEffect(Lnet/minecraft/util/Identifier;Ljava/util/Set;)Lnet/minecraft/client/gl/PostEffectProcessor;"
 		)
 	)
-	private PostEffectProcessor cinematiclook$loadPostEffect(ShaderLoader loader, Identifier id, Set<Identifier> targets) {
-		if (CinematicPost.ID.equals(id)) {
-			return CinematicPost.get(MinecraftClient.getInstance());
+	private PostEffectProcessor rimlight$loadPostEffect(ShaderLoader loader, Identifier id, Set<Identifier> targets) {
+		if (RimPost.ID.equals(id)) {
+			return RimPost.get(MinecraftClient.getInstance());
 		}
 		return loader.loadPostEffect(id, targets);
 	}

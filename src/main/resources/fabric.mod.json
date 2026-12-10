@@ -1,17 +1,17 @@
 {
 	"schemaVersion": 1,
-	"id": "cinematiclook",
+	"id": "rimlight",
 	"version": "${version}",
-	"name": "Cinematic Look",
-	"description": "Cinematic post effects (bloom, chromatic aberration, vignette, film grain, colour grading), a glowing edge on players and a purple netherite sword.",
+	"name": "Rim Light",
+	"description": "A thin bright white rim light along the edges of things, like cinematic shots. Nothing else.",
 	"authors": [],
 	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["com.cinematiclook.CinematicLookClient"],
-		"modmenu": ["com.cinematiclook.ModMenuIntegration"]
+		"client": ["com.rimlight.RimLightClient"],
+		"modmenu": ["com.rimlight.ModMenuIntegration"]
 	},
-	"mixins": ["cinematiclook.mixins.json"],
+	"mixins": ["rimlight.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.18.1",
 		"minecraft": "~1.21.11",

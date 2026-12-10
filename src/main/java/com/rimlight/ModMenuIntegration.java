@@ -1,4 +1,4 @@
-package com.cinematiclook;
+package com.rimlight;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

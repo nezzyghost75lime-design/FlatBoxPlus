@@ -1,4 +1,4 @@
-package com.cinematiclook.mixin;
+package com.rimlight.mixin;
 
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.util.Identifier;
@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(GameRenderer.class)
 public interface GameRendererAccessor {
 	@Accessor("postProcessorId")
-	Identifier cinematiclook$getPostProcessorId();
+	Identifier rimlight$getPostProcessorId();
 
 	@Invoker("setPostProcessor")
-	void cinematiclook$setPostProcessor(Identifier id);
+	void rimlight$setPostProcessor(Identifier id);
 }

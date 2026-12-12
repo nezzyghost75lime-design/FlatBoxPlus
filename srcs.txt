@@ -1,0 +1,1 @@
+./.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-205d923942/1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.4-v2/minecraft-merged-205d923942-1.21.11-net.fabricmc.yarn.1_21_11.1.21.11+build.4-v2-sources.jar

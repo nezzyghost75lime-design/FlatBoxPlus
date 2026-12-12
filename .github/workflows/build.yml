@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [rimlight-mod]
+    branches: [ghost-mod]
   workflow_dispatch:
 
 permissions:
@@ -26,10 +26,14 @@ jobs:
         continue-on-error: true
         run: |
           ./gradlew genSources > gen.log 2>&1 || true
-          J=$(find ~/.gradle . -name '*-sources.jar' 2>/dev/null | grep -v rim-light | head -5)
+          J=$(find ~/.gradle . -name '*-sources.jar' 2>/dev/null | grep -v ghost | head -5)
           echo "$J" > srcs.txt
           mkdir -p srcdump
-          for j in $J; do unzip -o -q $j 'net/minecraft/client/render/GameRenderer.java' 'net/minecraft/client/render/WorldRenderer.java' -d srcdump 2>/dev/null || true; done
+          for j in $J; do unzip -o -q $j 'net/minecraft/client/render/*' 'net/minecraft/entity/*' 'net/minecraft/client/network/*' 'net/minecraft/client/world/*' -d fullsrc 2>/dev/null || true; done
+          mkdir -p srcdump/net/minecraft/client srcdump/net/minecraft/entity
+          cp -r fullsrc/net/minecraft/client/render srcdump/net/minecraft/client/ 2>/dev/null || true
+          cp fullsrc/net/minecraft/entity/*.java srcdump/net/minecraft/entity/ 2>/dev/null || true
+          cp -r fullsrc/net/minecraft/client/network fullsrc/net/minecraft/client/world srcdump/net/minecraft/client/ 2>/dev/null || true
       - name: Test in the real game
         id: test
         run: |
@@ -38,7 +42,7 @@ jobs:
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri
           xvfb-run -a ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log
         timeout-minutes: 25
-      - name: Save results to the rim-output branch
+      - name: Save results to the ghost-output branch
         if: always()
         run: |
           mkdir -p /tmp/out
@@ -48,7 +52,7 @@ jobs:
           find . -path '*screenshots*' -name '*.png' -exec cp {} /tmp/out/ \;
           cd /tmp/out
           echo "$GITHUB_SHA ${{ steps.build.outcome }} ${{ steps.test.outcome }}" > status.txt
-          git init -q -b rim-output
+          git init -q -b ghost-output
           git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build results"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rim-output
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ghost-output

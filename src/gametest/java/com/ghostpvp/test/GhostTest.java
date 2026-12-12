@@ -13,7 +13,7 @@ public class GhostTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getClientWorld().waitForChunksRender();
 			world.getServer().runCommand("time set 6000");
-			world.getServer().runCommand("difficulty peaceful");
+			world.getServer().runCommand("difficulty easy");
 			world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
 			context.runOnClient(client -> {
 				GhostConfig c = GhostConfig.get();
@@ -22,12 +22,14 @@ public class GhostTest implements FabricClientGameTest {
 				c.ghostOpacity = 60;
 				GhostConfig.save();
 			});
-			world.getServer().runCommand("execute at @p run summon minecraft:zombie ~-6 ~ ~6 {Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:speed\",amplifier:6,duration:99999}]}");
-			world.getServer().runCommand("execute at @p run summon minecraft:zombie ~6 ~ ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
-			for (int i = 1; i <= 4; i++) {
-				world.getServer().runCommand("execute as @e[type=zombie,nbt=!{NoAI:1b}] at @s run tp @s ~ ~ ~ facing entity @p");
-				context.waitTicks(6);
-				context.takeScreenshot("ghost-" + i);
+			world.getServer().runCommand("execute at @p run summon minecraft:husk ~-5 ~ ~7 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"mover\"]}");
+			world.getServer().runCommand("execute at @p run summon minecraft:husk ~5 ~ ~9 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
+			for (int i = 1; i <= 40; i++) {
+				world.getServer().runCommand("execute as @e[tag=mover] at @s run tp @s ~0.3 ~ ~");
+				context.waitTick();
+				if (i % 10 == 0) {
+					context.takeScreenshot("ghost-" + (i / 10));
+				}
 			}
 			context.runOnClient(client -> {
 				System.out.println("GHOST drawn=" + GhostState.ghostsDrawn);

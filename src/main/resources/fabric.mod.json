@@ -3,7 +3,7 @@
 	"id": "ghostpvp",
 	"version": "${version}",
 	"name": "Server Ghost",
-	"description": "A thin bright white rim light along the edges of things, like cinematic shots. Nothing else.",
+	"description": "Shows other players where the server says they are, with a faint ghost where your game normally draws them.",
 	"authors": [],
 	"license": "MIT",
 	"environment": "client",

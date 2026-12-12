@@ -19,18 +19,24 @@ public final class ConfigScreenBuilder {
 			.setTitle(Text.literal("Server Ghost"))
 			.setSavingRunnable(GhostConfig::save);
 		ConfigEntryBuilder eb = builder.entryBuilder();
-		ConfigCategory cat = builder.getOrCreateCategory(Text.literal("Rim light"));
+		ConfigCategory cat = builder.getOrCreateCategory(Text.literal("Server Ghost"));
 
 		cat.addEntry(eb.startBooleanToggle(Text.literal("Enabled"), c.enabled)
 			.setDefaultValue(d.enabled)
-			.setTooltip(Text.literal("Turns the rim light on or off. Default key: J."))
+			.setTooltip(Text.literal("The solid player is drawn where the server says they are. The faint ghost is where your game normally shows them. Default key: G."))
 			.setSaveConsumer(v -> c.enabled = v).build());
-		cat.addEntry(eb.startIntSlider(Text.literal("Shine strength"), c.strength, 0, 100)
-			.setDefaultValue(d.strength).setSaveConsumer(v -> c.strength = v).build());
-		cat.addEntry(eb.startIntSlider(Text.literal("Range (blocks)"), c.range, 2, 64)
-			.setDefaultValue(d.range).setSaveConsumer(v -> c.range = v).build());
-		cat.addEntry(eb.startIntSlider(Text.literal("Thickness"), c.thickness, 1, 6)
-			.setDefaultValue(d.thickness).setSaveConsumer(v -> c.thickness = v).build());
+		cat.addEntry(eb.startIntSlider(Text.literal("Ghost opacity"), c.ghostOpacity, 0, 100)
+			.setDefaultValue(d.ghostOpacity)
+			.setTooltip(Text.literal("Low = a faint ghost. High = it looks like two players."))
+			.setSaveConsumer(v -> c.ghostOpacity = v).build());
+		cat.addEntry(eb.startBooleanToggle(Text.literal("Blur trail"), c.smear)
+			.setDefaultValue(d.smear)
+			.setTooltip(Text.literal("A soft trail between the ghost and the real player."))
+			.setSaveConsumer(v -> c.smear = v).build());
+		cat.addEntry(eb.startIntSlider(Text.literal("Blur trail strength"), c.smearStrength, 0, 100)
+			.setDefaultValue(d.smearStrength).setSaveConsumer(v -> c.smearStrength = v).build());
+		cat.addEntry(eb.startBooleanToggle(Text.literal("Also do it for mobs"), c.includeMobs)
+			.setDefaultValue(d.includeMobs).setSaveConsumer(v -> c.includeMobs = v).build());
 		return builder.build();
 	}
 }

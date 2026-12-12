@@ -1,10 +1,8 @@
 package com.ghostpvp;
 
-import com.ghostpvp.mixin.GameRendererAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
@@ -23,7 +21,7 @@ public class GhostClient implements ClientModInitializer {
 
 		KeyBinding.Category category = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
 		KeyBinding toggle = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-			"key.ghostpvp.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
+			"key.ghostpvp.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
 		KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 			"key.ghostpvp.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
@@ -39,24 +37,7 @@ public class GhostClient implements ClientModInitializer {
 			while (menu.wasPressed()) {
 				client.setScreen(ConfigScreenBuilder.build(client.currentScreen));
 			}
-			applyPostEffect(client);
 		});
 		LOGGER.info("Server Ghost loaded");
-	}
-
-	/** Switches vanilla's post effect slot to ours (or back off) without touching anything vanilla uses. */
-	private static void applyPostEffect(MinecraftClient client) {
-		if (client.world == null) {
-			return;
-		}
-		GameRendererAccessor gr = (GameRendererAccessor) client.gameRenderer;
-		Identifier current = gr.ghostpvp$getPostProcessorId();
-		boolean ours = RimPost.ID.equals(current);
-		boolean wanted = GhostConfig.get().enabled;
-		if (wanted && current == null) {
-			gr.ghostpvp$setPostProcessor(RimPost.ID);
-		} else if (!wanted && ours) {
-			client.gameRenderer.clearPostProcessor();
-		}
 	}
 }

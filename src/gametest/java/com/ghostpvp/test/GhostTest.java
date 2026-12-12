@@ -1,7 +1,7 @@
 package com.ghostpvp.test;
 
 import com.ghostpvp.GhostConfig;
-import com.ghostpvp.RimPost;
+import com.ghostpvp.GhostState;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -13,33 +13,39 @@ public class GhostTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getClientWorld().waitForChunksRender();
 			world.getServer().runCommand("time set 6000");
+			world.getServer().runCommand("difficulty peaceful");
 			world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
-			world.getServer().runCommand("execute at @p run summon minecraft:zombie ~ ~ ~4 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{mainhand:{id:\"minecraft:netherite_sword\",count:1}}}");
-			world.getServer().runCommand("execute at @p run fill ~5 ~ ~8 ~8 ~2 ~8 minecraft:oak_planks");
-			world.getServer().runCommand("give @p minecraft:netherite_sword");
+			context.runOnClient(client -> {
+				GhostConfig c = GhostConfig.get();
+				c.enabled = true;
+				c.includeMobs = true;
+				c.ghostOpacity = 60;
+				GhostConfig.save();
+			});
+			world.getServer().runCommand("execute at @p run summon minecraft:zombie ~-6 ~ ~6 {Silent:1b,PersistenceRequired:1b,active_effects:[{id:\"minecraft:speed\",amplifier:6,duration:99999}]}");
+			world.getServer().runCommand("execute at @p run summon minecraft:zombie ~6 ~ ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
+			for (int i = 1; i <= 4; i++) {
+				world.getServer().runCommand("execute as @e[type=zombie,nbt=!{NoAI:1b}] at @s run tp @s ~ ~ ~ facing entity @p");
+				context.waitTicks(6);
+				context.takeScreenshot("ghost-" + i);
+			}
+			context.runOnClient(client -> {
+				System.out.println("GHOST drawn=" + GhostState.ghostsDrawn);
+				if (GhostState.ghostsDrawn < 1) {
+					throw new AssertionError("No ghost was ever drawn");
+				}
+			});
 			context.runOnClient(client -> {
 				GhostConfig.get().enabled = false;
 				GhostConfig.save();
 			});
-			context.waitTicks(40);
-			context.takeScreenshot("1-off");
-			context.runOnClient(client -> {
-				GhostConfig.get().enabled = true;
-				GhostConfig.save();
-			});
-			context.waitTicks(30);
-			context.takeScreenshot("2-rim-on");
-			context.runOnClient(client -> {
-				System.out.println("RIM builds=" + RimPost.buildCount + " frames=" + RimPost.frames + " error=" + RimPost.lastError);
-				if (RimPost.lastError != null || RimPost.frames < 5) {
-					throw new AssertionError("Rim light did not render: " + RimPost.lastError);
-				}
-			});
+			context.waitTicks(10);
+			context.takeScreenshot("ghost-off");
 			context.runOnClient(client -> client.setScreen(com.ghostpvp.ConfigScreenBuilder.build(null)));
 			context.waitTicks(10);
-			context.takeScreenshot("3-config");
+			context.takeScreenshot("config");
 			context.runOnClient(client -> client.setScreen(null));
-			System.out.println("RIM checks passed");
+			System.out.println("GHOST checks passed");
 		}
 	}
 }

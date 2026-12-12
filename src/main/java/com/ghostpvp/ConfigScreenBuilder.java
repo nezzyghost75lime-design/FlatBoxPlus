@@ -1,4 +1,4 @@
-package com.rimlight;
+package com.ghostpvp;
 
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
@@ -11,13 +11,13 @@ public final class ConfigScreenBuilder {
 	}
 
 	public static Screen build(Screen parent) {
-		RimConfig c = RimConfig.get();
-		RimConfig d = new RimConfig();
+		GhostConfig c = GhostConfig.get();
+		GhostConfig d = new GhostConfig();
 
 		ConfigBuilder builder = ConfigBuilder.create()
 			.setParentScreen(parent)
-			.setTitle(Text.literal("Rim Light"))
-			.setSavingRunnable(RimConfig::save);
+			.setTitle(Text.literal("Server Ghost"))
+			.setSavingRunnable(GhostConfig::save);
 		ConfigEntryBuilder eb = builder.entryBuilder();
 		ConfigCategory cat = builder.getOrCreateCategory(Text.literal("Rim light"));
 

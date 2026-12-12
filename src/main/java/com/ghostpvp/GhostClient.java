@@ -1,6 +1,6 @@
-package com.rimlight;
+package com.ghostpvp;
 
-import com.rimlight.mixin.GameRendererAccessor;
+import com.ghostpvp.mixin.GameRendererAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -13,27 +13,27 @@ import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class RimLightClient implements ClientModInitializer {
-	public static final String MOD_ID = "rimlight";
-	public static final Logger LOGGER = LoggerFactory.getLogger("Rim Light");
+public class GhostClient implements ClientModInitializer {
+	public static final String MOD_ID = "ghostpvp";
+	public static final Logger LOGGER = LoggerFactory.getLogger("Server Ghost");
 
 	@Override
 	public void onInitializeClient() {
-		RimConfig.load();
+		GhostConfig.load();
 
 		KeyBinding.Category category = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
 		KeyBinding toggle = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-			"key.rimlight.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
+			"key.ghostpvp.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 		KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-			"key.rimlight.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+			"key.ghostpvp.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggle.wasPressed()) {
-				RimConfig cfg = RimConfig.get();
+				GhostConfig cfg = GhostConfig.get();
 				cfg.enabled = !cfg.enabled;
-				RimConfig.save();
+				GhostConfig.save();
 				if (client.player != null) {
-					client.player.sendMessage(Text.literal("Rim Light: " + (cfg.enabled ? "ON" : "OFF")), true);
+					client.player.sendMessage(Text.literal("Server Ghost: " + (cfg.enabled ? "ON" : "OFF")), true);
 				}
 			}
 			while (menu.wasPressed()) {
@@ -41,7 +41,7 @@ public class RimLightClient implements ClientModInitializer {
 			}
 			applyPostEffect(client);
 		});
-		LOGGER.info("Rim Light loaded");
+		LOGGER.info("Server Ghost loaded");
 	}
 
 	/** Switches vanilla's post effect slot to ours (or back off) without touching anything vanilla uses. */
@@ -50,11 +50,11 @@ public class RimLightClient implements ClientModInitializer {
 			return;
 		}
 		GameRendererAccessor gr = (GameRendererAccessor) client.gameRenderer;
-		Identifier current = gr.rimlight$getPostProcessorId();
+		Identifier current = gr.ghostpvp$getPostProcessorId();
 		boolean ours = RimPost.ID.equals(current);
-		boolean wanted = RimConfig.get().enabled;
+		boolean wanted = GhostConfig.get().enabled;
 		if (wanted && current == null) {
-			gr.rimlight$setPostProcessor(RimPost.ID);
+			gr.ghostpvp$setPostProcessor(RimPost.ID);
 		} else if (!wanted && ours) {
 			client.gameRenderer.clearPostProcessor();
 		}

@@ -33,7 +33,7 @@ dependencies {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "rimlight-test"
+		modId = "ghostpvp-test"
 		enableGameTests = false
 	}
 }

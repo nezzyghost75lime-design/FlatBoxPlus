@@ -1,17 +1,17 @@
 {
 	"schemaVersion": 1,
-	"id": "rimlight",
+	"id": "ghostpvp",
 	"version": "${version}",
-	"name": "Rim Light",
+	"name": "Server Ghost",
 	"description": "A thin bright white rim light along the edges of things, like cinematic shots. Nothing else.",
 	"authors": [],
 	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["com.rimlight.RimLightClient"],
-		"modmenu": ["com.rimlight.ModMenuIntegration"]
+		"client": ["com.ghostpvp.GhostClient"],
+		"modmenu": ["com.ghostpvp.ModMenuIntegration"]
 	},
-	"mixins": ["rimlight.mixins.json"],
+	"mixins": ["ghostpvp.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.18.1",
 		"minecraft": "~1.21.11",

@@ -1,4 +1,4 @@
-package com.rimlight;
+package com.ghostpvp;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

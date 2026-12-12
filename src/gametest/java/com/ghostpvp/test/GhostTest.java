@@ -1,13 +1,13 @@
-package com.rimlight.test;
+package com.ghostpvp.test;
 
-import com.rimlight.RimConfig;
-import com.rimlight.RimPost;
+import com.ghostpvp.GhostConfig;
+import com.ghostpvp.RimPost;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 @SuppressWarnings("UnstableApiUsage")
-public class RimTest implements FabricClientGameTest {
+public class GhostTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -18,14 +18,14 @@ public class RimTest implements FabricClientGameTest {
 			world.getServer().runCommand("execute at @p run fill ~5 ~ ~8 ~8 ~2 ~8 minecraft:oak_planks");
 			world.getServer().runCommand("give @p minecraft:netherite_sword");
 			context.runOnClient(client -> {
-				RimConfig.get().enabled = false;
-				RimConfig.save();
+				GhostConfig.get().enabled = false;
+				GhostConfig.save();
 			});
 			context.waitTicks(40);
 			context.takeScreenshot("1-off");
 			context.runOnClient(client -> {
-				RimConfig.get().enabled = true;
-				RimConfig.save();
+				GhostConfig.get().enabled = true;
+				GhostConfig.save();
 			});
 			context.waitTicks(30);
 			context.takeScreenshot("2-rim-on");
@@ -35,7 +35,7 @@ public class RimTest implements FabricClientGameTest {
 					throw new AssertionError("Rim light did not render: " + RimPost.lastError);
 				}
 			});
-			context.runOnClient(client -> client.setScreen(com.rimlight.ConfigScreenBuilder.build(null)));
+			context.runOnClient(client -> client.setScreen(com.ghostpvp.ConfigScreenBuilder.build(null)));
 			context.waitTicks(10);
 			context.takeScreenshot("3-config");
 			context.runOnClient(client -> client.setScreen(null));

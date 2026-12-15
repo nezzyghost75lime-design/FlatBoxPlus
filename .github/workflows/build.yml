@@ -1,0 +1,55 @@
+name: build
+on:
+  push:
+    branches-ignore: [build-output]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew build --console=plain --stacktrace 2>&1 | tee build.log
+      - name: list Mod Menu versions (for debugging)
+        if: steps.build.outcome == 'failure'
+        run: |
+          curl -s https://maven.terraformersmc.com/releases/com/terraformersmc/modmenu/maven-metadata.xml | grep -o '<version>[^<]*' | tail -15 | tee -a build.log || true
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Artifacts
+          path: build/libs/
+          if-no-files-found: ignore
+      - name: publish result to build-output branch
+        run: |
+          mkdir out
+          tail -n 400 build.log > out/build-tail.log
+          for f in build/libs/*.jar; do
+            case "$f" in *-sources.jar) ;; *) [ -f "$f" ] && cp "$f" out/ ;; esac
+          done
+          cd out
+          git init -q
+          git checkout -q -b build-output
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "build result for $GITHUB_SHA (${{ steps.build.outcome }})"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git push -q -f origin build-output
+      - name: fail if the build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1

@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "flashypvp",
+	"version": "${version}",
+	"name": "Flashy PvP",
+	"description": "Flashy, low-lag PvP visuals: eating sparkles, sprint trails, attack-type indicators, a cheap rim light and more. Config in Mod Menu.",
+	"authors": [
+		"You"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/flashypvp/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.flashypvp.FlashyPvpClient"
+		],
+		"modmenu": [
+			"com.flashypvp.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		"flashypvp.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}

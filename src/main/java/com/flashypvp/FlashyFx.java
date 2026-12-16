@@ -87,13 +87,19 @@ public final class FlashyFx {
 		budget = FlashyConfig.BUDGET[cfg.quality];
 		double maxDist = FlashyConfig.MAX_DIST[cfg.quality];
 		double maxDistSq = maxDist * maxDist;
+		double rimDist = FlashyConfig.RIM_RANGE[cfg.rimRange];
+		double rimDistSq = rimDist * rimDist;
+		// the loop has to reach as far as the rim light range, the other effects keep their own limit
+		double loopDistSq = cfg.rimLight ? Math.max(maxDistSq, rimDistSq) : maxDistSq;
 		boolean firstPerson = mc.options.getCameraType().isFirstPerson();
 
 		Set<UUID> seen = new HashSet<>();
 		for (AbstractClientPlayer p : level.players()) {
-			if (p.isSpectator() || p.distanceToSqr(me) > maxDistSq) {
+			double distSq = p.distanceToSqr(me);
+			if (p.isSpectator() || distSq > loopDistSq) {
 				continue;
 			}
+			boolean near = distSq <= maxDistSq;
 			seen.add(p.getUUID());
 			Track t = TRACKS.get(p.getUUID());
 			if (t == null) {
@@ -106,16 +112,16 @@ public final class FlashyFx {
 			}
 			t.update(p);
 
-			if (cfg.eating) {
+			if (near && cfg.eating) {
 				eating(p);
 			}
-			if (cfg.sprintTrail) {
+			if (near && cfg.sprintTrail) {
 				sprint(p, t, cfg);
 			}
-			if (cfg.landing) {
+			if (near && cfg.landing) {
 				landing(p, t, cfg);
 			}
-			if (cfg.rimLight && !(p == me && firstPerson)) {
+			if (cfg.rimLight && distSq <= rimDistSq && !(p == me && firstPerson)) {
 				rim(p, me, cfg);
 			}
 		}
@@ -220,11 +226,15 @@ public final class FlashyFx {
 		// sideways direction relative to the viewer
 		double px = -vz / len;
 		double pz = vx / len;
-		ParticleOptions glow = new DustParticleOptions(FlashyConfig.COLORS[cfg.rimColor], 0.55f);
+		ParticleOptions glow = new DustParticleOptions(FlashyConfig.COLORS[cfg.rimColor], FlashyConfig.RIM_SIZES[cfg.rimSize]);
 		ThreadLocalRandom r = ThreadLocalRandom.current();
 		int n = FlashyConfig.RIM_COUNT[cfg.quality];
+		double chance = FlashyConfig.RIM_OPACITY[cfg.rimOpacity] / 100.0;
 		double height = p.getBbHeight();
 		for (int i = 0; i < n; i++) {
+			if (chance < 1.0 && r.nextDouble() > chance) {
+				continue;
+			}
 			double side = r.nextBoolean() ? 0.34 : -0.34;
 			spawn(glow,
 				p.getX() + px * side,

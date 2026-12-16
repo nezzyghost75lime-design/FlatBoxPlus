@@ -25,6 +25,14 @@ public class FlashyConfig {
 	/** Only players closer than this (in blocks) get effects. */
 	public static final int[] MAX_DIST = {16, 24, 32};
 
+	/** Rim light speck size (dust scale). */
+	public static final float[] RIM_SIZES = {0.3f, 0.45f, 0.55f, 0.75f, 1.0f, 1.3f};
+	public static final String[] RIM_SIZE_NAMES = {"Tiny", "Small", "Normal", "Large", "Huge", "Giant"};
+	/** Rim light opacity, in percent (works by how many specks are shown). */
+	public static final int[] RIM_OPACITY = {20, 40, 60, 80, 100};
+	/** Rim light range in blocks. */
+	public static final int[] RIM_RANGE = {4, 8, 12, 16, 24, 32};
+
 	public boolean enabled = true;
 	public boolean eating = true;
 	public boolean sprintTrail = true;
@@ -36,6 +44,9 @@ public class FlashyConfig {
 	public int quality = 1;
 	public int rimColor = 0;
 	public int sprintColor = 2;
+	public int rimSize = 2;
+	public int rimOpacity = 4;
+	public int rimRange = 3;
 
 	private static FlashyConfig instance;
 
@@ -72,6 +83,9 @@ public class FlashyConfig {
 		quality = Math.max(0, Math.min(QUALITY_NAMES.length - 1, quality));
 		rimColor = Math.max(0, Math.min(COLORS.length - 1, rimColor));
 		sprintColor = Math.max(0, Math.min(COLORS.length - 1, sprintColor));
+		rimSize = Math.max(0, Math.min(RIM_SIZES.length - 1, rimSize));
+		rimOpacity = Math.max(0, Math.min(RIM_OPACITY.length - 1, rimOpacity));
+		rimRange = Math.max(0, Math.min(RIM_RANGE.length - 1, rimRange));
 	}
 
 	public void save() {

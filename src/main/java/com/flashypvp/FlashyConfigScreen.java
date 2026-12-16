@@ -40,11 +40,15 @@ public class FlashyConfigScreen extends Screen {
 		toggle(left, top + step * 4, colW, "Sparks on my hits", () -> cfg.showOnMyHits, v -> cfg.showOnMyHits = v);
 		toggle(left, top + step * 5, colW, "Landing shockwave", () -> cfg.landing, v -> cfg.landing = v);
 
-		toggle(right, top, colW, "Rim light", () -> cfg.rimLight, v -> cfg.rimLight = v);
-		toggle(right, top + step, colW, "Attack name label", () -> cfg.actionBarLabel, v -> cfg.actionBarLabel = v);
-		cycle(right, top + step * 2, colW, "Quality", FlashyConfig.QUALITY_NAMES, () -> cfg.quality, v -> cfg.quality = v);
-		cycle(right, top + step * 3, colW, "Rim colour", FlashyConfig.COLOR_NAMES, () -> cfg.rimColor, v -> cfg.rimColor = v);
-		cycle(right, top + step * 4, colW, "Sprint colour", FlashyConfig.COLOR_NAMES, () -> cfg.sprintColor, v -> cfg.sprintColor = v);
+		toggle(right, top, colW, "Attack name label", () -> cfg.actionBarLabel, v -> cfg.actionBarLabel = v);
+		cycle(right, top + step, colW, "Quality", FlashyConfig.QUALITY_NAMES, () -> cfg.quality, v -> cfg.quality = v);
+		cycle(right, top + step * 2, colW, "Sprint colour", FlashyConfig.COLOR_NAMES, () -> cfg.sprintColor, v -> cfg.sprintColor = v);
+		this.addRenderableWidget(Button.builder(Component.literal("Rim light settings..."), b -> {
+			cfg.save();
+			if (this.minecraft != null) {
+				this.minecraft.setScreen(new FlashyRimScreen(this));
+			}
+		}).bounds(right, top + step * 3, colW, 20).build());
 
 		this.addRenderableWidget(Button.builder(Component.literal("Done"), b -> this.onClose())
 			.bounds(this.width / 2 - 100, top + step * 6 + 6, 200, 20).build());

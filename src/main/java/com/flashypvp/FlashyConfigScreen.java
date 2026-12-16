@@ -43,6 +43,7 @@ public class FlashyConfigScreen extends Screen {
 		toggle(right, top, colW, "Attack name label", () -> cfg.actionBarLabel, v -> cfg.actionBarLabel = v);
 		cycle(right, top + step, colW, "Quality", FlashyConfig.QUALITY_NAMES, () -> cfg.quality, v -> cfg.quality = v);
 		cycle(right, top + step * 2, colW, "Sprint colour", FlashyConfig.COLOR_NAMES, () -> cfg.sprintColor, v -> cfg.sprintColor = v);
+		cycle(right, top + step * 4, colW, "Attack volume", FlashyConfig.LOUD_NAMES, () -> cfg.attackVolume, v -> cfg.attackVolume = v);
 		this.addRenderableWidget(Button.builder(Component.literal("Rim light settings..."), b -> {
 			cfg.save();
 			if (this.minecraft != null) {

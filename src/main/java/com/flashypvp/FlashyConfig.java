@@ -33,6 +33,10 @@ public class FlashyConfig {
 	/** Rim light range in blocks. */
 	public static final int[] RIM_RANGE = {4, 8, 12, 16, 24, 32};
 
+	/** Extra volume for attack sounds: Off, Low, Medium, High. */
+	public static final String[] LOUD_NAMES = {"Off", "Low", "Medium", "High"};
+	public static final float[] LOUD_VOLUME = {0.0f, 0.4f, 0.7f, 1.0f};
+
 	public boolean enabled = true;
 	public boolean eating = true;
 	public boolean sprintTrail = true;
@@ -47,6 +51,7 @@ public class FlashyConfig {
 	public int rimSize = 2;
 	public int rimOpacity = 4;
 	public int rimRange = 3;
+	public int attackVolume = 2;
 
 	private static FlashyConfig instance;
 
@@ -86,6 +91,7 @@ public class FlashyConfig {
 		rimSize = Math.max(0, Math.min(RIM_SIZES.length - 1, rimSize));
 		rimOpacity = Math.max(0, Math.min(RIM_OPACITY.length - 1, rimOpacity));
 		rimRange = Math.max(0, Math.min(RIM_RANGE.length - 1, rimRange));
+		attackVolume = Math.max(0, Math.min(LOUD_NAMES.length - 1, attackVolume));
 	}
 
 	public void save() {

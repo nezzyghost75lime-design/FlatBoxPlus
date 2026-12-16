@@ -10,6 +10,9 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -72,6 +75,7 @@ public final class FlashyFx {
 	private static final Map<UUID, Track> TRACKS = new HashMap<>();
 	private static int budget;
 	private static int tickCount;
+	private static int soundBudget;
 
 	// ------------------------------------------------------------------ tick
 
@@ -84,6 +88,7 @@ public final class FlashyFx {
 			return;
 		}
 		tickCount++;
+		soundBudget = 3;
 		budget = FlashyConfig.BUDGET[cfg.quality];
 		double maxDist = FlashyConfig.MAX_DIST[cfg.quality];
 		double maxDistSq = maxDist * maxDist;
@@ -249,7 +254,7 @@ public final class FlashyFx {
 	/** Called from the mixin whenever any entity takes damage. */
 	public static void onDamage(LivingEntity victim, DamageSource source) {
 		FlashyConfig cfg = FlashyConfig.get();
-		if (!cfg.enabled || !cfg.hitIndicators) {
+		if (!cfg.enabled) {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
@@ -258,6 +263,12 @@ public final class FlashyFx {
 			return;
 		}
 		Entity attacker = source.getEntity();
+		if (attacker != null && attacker != victim) {
+			louder(victim, attacker, source, me, cfg);
+		}
+		if (!cfg.hitIndicators) {
+			return;
+		}
 		budget = Math.max(budget, FlashyConfig.BUDGET[cfg.quality]);
 
 		if (victim == me && attacker != null && attacker != me) {
@@ -308,6 +319,35 @@ public final class FlashyFx {
 			return AttackType.MOB;
 		}
 		return null;
+	}
+
+	/**
+	 * Makes attacks louder by playing an extra copy of a matching hit sound on top of the normal
+	 * one. Works for every attack (players, mobs, modded attackers) because it hooks all damage events.
+	 */
+	private static void louder(LivingEntity victim, Entity attacker, DamageSource source, LocalPlayer me, FlashyConfig cfg) {
+		float volume = FlashyConfig.LOUD_VOLUME[cfg.attackVolume];
+		if (volume <= 0f || soundBudget <= 0 || victim.distanceToSqr(me) > 24 * 24) {
+			return;
+		}
+		AttackType type = classify(attacker, source);
+		SoundEvent sound = SoundEvents.PLAYER_ATTACK_STRONG;
+		if (type != null) {
+			sound = switch (type) {
+				case CRIT -> SoundEvents.PLAYER_ATTACK_CRIT;
+				case SPRINT_HIT -> SoundEvents.PLAYER_ATTACK_KNOCKBACK;
+				case MACE -> SoundEvents.MACE_SMASH_GROUND;
+				case PROJECTILE -> SoundEvents.ARROW_HIT_PLAYER;
+				default -> SoundEvents.PLAYER_ATTACK_STRONG;
+			};
+		}
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) {
+			return;
+		}
+		soundBudget--;
+		float pitch = 0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f;
+		level.playLocalSound(victim.getX(), victim.getY(), victim.getZ(), sound, SoundSource.PLAYERS, volume, pitch, false);
 	}
 
 	/** Coloured ring around the entity plus a signature particle for the attack type. */
